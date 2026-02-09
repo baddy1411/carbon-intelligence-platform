@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+*.env.local
+!.env.example
+
+# GCP Credentials
+credentials/
+*.json
+!dbt_project.json
+
+# Data (large files)
+data/bronze/
+data/silver/
+data/gold/
+*.parquet
+*.csv
+!**/seeds/*.csv
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+
+# dbt
+carbon_platform/transform/target/
+carbon_platform/transform/dbt_packages/
+carbon_platform/transform/logs/
+
+# Great Expectations
+carbon_platform/quality/great_expectations/uncommitted/
+carbon_platform/quality/great_expectations/checkpoints/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary
+tmp/
+temp/
+*.tmp

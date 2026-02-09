@@ -1,0 +1,129 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Raw data ingested from external sources"
+    database: "{{ env_var('GCP_PROJECT_ID', 'carbon-intelligence-platform') }}"
+    schema: carbon_bronze
+    
+    tables:
+      - name: epa_facilities_raw
+        description: "Raw EPA GHGRP facility data"
+        columns:
+          - name: facility_id
+            description: "EPA facility identifier"
+            tests:
+              - not_null
+          - name: facility_name
+            description: "Facility name"
+          - name: state
+            description: "US state"
+          - name: report_year
+            description: "Reporting year"
+            tests:
+              - not_null
+      
+      - name: epa_emissions_raw
+        description: "Raw EPA GHGRP emissions data"
+        columns:
+          - name: facility_id
+            description: "EPA facility identifier"
+            tests:
+              - not_null
+          - name: ghg_name
+            description: "Greenhouse gas name"
+          - name: ghg_quantity
+            description: "Emission quantity in reported units"
+          - name: report_year
+            description: "Reporting year"
+      
+      - name: openaq_readings_raw
+        description: "Raw OpenAQ air quality readings"
+        columns:
+          - name: location_id
+            description: "OpenAQ location identifier"
+          - name: parameter
+            description: "Pollutant parameter (pm25, no2, etc.)"
+          - name: value
+            description: "Measurement value"
+          - name: timestamp_utc
+            description: "Measurement timestamp"
+      
+      - name: carbon_pricing_raw
+        description: "Raw World Bank carbon pricing data"
+        columns:
+          - name: jurisdiction
+            description: "Carbon pricing jurisdiction"
+          - name: price_usd_per_ton
+            description: "Carbon price in USD per ton CO2e"
+
+
+models:
+  - name: stg_epa_facilities
+    description: "Standardized EPA facilities with geocoding and persistent UUIDs"
+    columns:
+      - name: facility_uuid
+        description: "Persistent facility identifier across years"
+        tests:
+          - unique
+          - not_null
+      - name: epa_facility_id
+        description: "Original EPA facility ID"
+      - name: facility_name
+        description: "Cleaned facility name"
+      - name: state_code
+        description: "Two-letter state code"
+      - name: latitude
+        description: "Facility latitude (geocoded if missing)"
+      - name: longitude
+        description: "Facility longitude (geocoded if missing)"
+      - name: is_geocoded
+        description: "Whether coordinates were geocoded"
+  
+  - name: stg_epa_emissions
+    description: "Standardized emissions normalized to MT CO2e"
+    columns:
+      - name: emission_id
+        description: "Unique emission record ID"
+        tests:
+          - unique
+          - not_null
+      - name: facility_uuid
+        description: "Facility reference"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_epa_facilities')
+              field: facility_uuid
+      - name: emission_mt_co2e
+        description: "Emissions in metric tons CO2 equivalent"
+      - name: original_value
+        description: "Original reported value"
+      - name: original_unit
+        description: "Original reported unit"
+      - name: methodology_version
+        description: "EPA calculation methodology version"
+  
+  - name: stg_openaq_readings
+    description: "Air quality readings aggregated to daily averages"
+    columns:
+      - name: reading_date
+        description: "Date of reading"
+      - name: location_id
+        description: "OpenAQ location ID"
+      - name: parameter
+        description: "Pollutant parameter"
+      - name: daily_avg_value
+        description: "Daily average value"
+      - name: reading_count
+        description: "Number of readings aggregated"
+  
+  - name: stg_carbon_pricing
+    description: "Standardized carbon pricing policies"
+    columns:
+      - name: jurisdiction
+        description: "Carbon pricing jurisdiction"
+      - name: price_usd_per_ton
+        description: "Current carbon price"
+      - name: policy_type
+        description: "ETS, Carbon Tax, or Hybrid"

@@ -1,0 +1,19 @@
+industry_naics_code,industry_name,emission_factor,emission_factor_unit,source,last_updated
+327310,Cement Manufacturing,0.93,MT CO2/MT product,EPA Technical Support Document,2023-01-01
+324110,Petroleum Refineries,0.43,MT CO2e/barrel crude,EPA GHG Inventory,2023-01-01
+221112,Fossil Fuel Electric Power,0.91,MT CO2/MWh,eGRID 2022,2023-01-01
+221111,Coal Power Plants,1.02,MT CO2/MWh,eGRID 2022,2023-01-01
+221113,Natural Gas Power Plants,0.42,MT CO2/MWh,eGRID 2022,2023-01-01
+325110,Petrochemical Manufacturing,0.65,MT CO2e/MT product,EPA Technical Support Document,2023-01-01
+325311,Nitrogen Fertilizer Manufacturing,1.85,MT CO2e/MT ammonia,EPA Technical Support Document,2023-01-01
+331110,Iron and Steel Mills,1.85,MT CO2/MT steel,World Steel Association,2023-01-01
+331313,Aluminum Production,8.4,MT CO2e/MT aluminum,International Aluminium Institute,2023-01-01
+322110,Pulp Mills,0.45,MT CO2e/MT pulp,EPA Technical Support Document,2023-01-01
+321113,Sawmills,0.12,MT CO2e/m3 lumber,EPA Technical Support Document,2023-01-01
+311221,Wet Corn Milling,0.28,MT CO2e/MT product,EPA Technical Support Document,2023-01-01
+311612,Meat Processing,0.03,MT CO2e/MT product,EPA Technical Support Document,2023-01-01
+486210,Natural Gas Pipeline,0.02,MT CO2e/km pipeline,EPA Technical Support Document,2023-01-01
+211130,Natural Gas Extraction,0.015,MT CO2e/MCF gas,EPA Technical Support Document,2023-01-01
+211120,Crude Oil Extraction,0.045,MT CO2e/barrel oil,EPA Technical Support Document,2023-01-01
+562211,Hazardous Waste Treatment,0.85,MT CO2e/MT waste,EPA Technical Support Document,2023-01-01
+562212,Solid Waste Landfill,0.55,MT CO2e/MT waste,EPA Technical Support Document,2023-01-01

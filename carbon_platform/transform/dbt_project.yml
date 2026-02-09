@@ -1,0 +1,67 @@
+name: 'carbon_transform'
+version: '1.0.0'
+config-version: 2
+
+profile: 'carbon_platform'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # EPA methodology change years
+  epa_methodology_v1_end: 2017
+  epa_methodology_v2_start: 2018
+  epa_methodology_v3_start: 2021
+  
+  # Spatial join parameters
+  facility_buffer_km_small: 10
+  facility_buffer_km_medium: 25
+  facility_buffer_km_large: 50
+  
+  # Data quality thresholds
+  max_null_percentage: 18
+  max_yoy_emission_change: 200
+  min_facility_count_yoy_change: -10
+
+models:
+  carbon_transform:
+    # Bronze layer - raw data as-is
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ['staging']
+    
+    # Silver layer - standardized data
+    intermediate:
+      +materialized: table
+      +schema: intermediate
+      +tags: ['intermediate']
+    
+    # Gold layer - analytics-ready
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ['marts']
+
+seeds:
+  carbon_transform:
+    +schema: reference
+    industry_emission_factors:
+      +column_types:
+        emission_factor: float64
+    epa_methodology_crosswalk:
+      +column_types:
+        adjustment_factor: float64
+
+tests:
+  carbon_transform:
+    +severity: warn

@@ -1,0 +1,60 @@
+# Carbon Intelligence Platform - Python Dependencies
+
+# Core
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+click>=8.1.0
+rich>=13.7.0
+
+# Data Processing
+pandas>=2.1.0
+numpy>=1.26.0
+pyarrow>=14.0.0
+duckdb>=0.9.0
+openpyxl>=3.1.0
+xlrd>=2.0.0
+
+# Web Scraping & APIs
+requests>=2.31.0
+aiohttp>=3.9.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+
+# GCP
+google-cloud-bigquery>=3.14.0
+google-cloud-storage>=2.14.0
+google-cloud-pubsub>=2.19.0
+google-auth>=2.25.0
+db-dtypes>=1.2.0
+
+# dbt
+dbt-core>=1.7.0
+dbt-bigquery>=1.7.0
+
+# Airflow
+apache-airflow>=2.8.0
+apache-airflow-providers-google>=10.12.0
+
+# Data Quality
+great-expectations>=0.18.0
+
+# Geospatial
+geopy>=2.4.0
+shapely>=2.0.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-asyncio>=0.23.0
+responses>=0.24.0
+
+# Linting & Formatting
+sqlfluff>=2.3.0
+black>=23.12.0
+ruff>=0.1.0
+mypy>=1.8.0
+
+# Development
+ipython>=8.18.0
+jupyter>=1.0.0

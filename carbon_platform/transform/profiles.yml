@@ -1,0 +1,35 @@
+carbon_platform:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('GCP_PROJECT_ID', 'carbon-intelligence-platform') }}"
+      dataset: carbon_dev
+      location: US
+      threads: 4
+      timeout_seconds: 300
+      keyfile: "{{ env_var('GCP_CREDENTIALS_PATH', './credentials/service-account.json') }}"
+      priority: interactive
+      
+    staging:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('GCP_PROJECT_ID', 'carbon-intelligence-platform') }}"
+      dataset: carbon_staging
+      location: US
+      threads: 4
+      timeout_seconds: 300
+      keyfile: "{{ env_var('GCP_CREDENTIALS_PATH', './credentials/service-account.json') }}"
+      priority: interactive
+      
+    prod:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('GCP_PROJECT_ID', 'carbon-intelligence-platform') }}"
+      dataset: carbon_prod
+      location: US
+      threads: 8
+      timeout_seconds: 600
+      keyfile: "{{ env_var('GCP_CREDENTIALS_PATH', './credentials/service-account.json') }}"
+      priority: batch

@@ -1,0 +1,13 @@
+ghg_category,from_version,to_version,adjustment_factor,description
+CO2,v1,v3,1.082,Cement methodology change 2018-2021 inflated reported emissions by avg 8.2%
+CO2,v2,v3,1.041,2021 methodology refinement for power sector
+CH4,v1,v3,1.15,Updated methane measurement protocols
+CH4,v2,v3,1.05,Minor refinement in fugitive emissions calculation
+N2O,v1,v3,1.0,No significant methodology change
+N2O,v2,v3,1.0,No significant methodology change
+HFCs,v1,v3,0.95,Revised GWP values in AR5
+HFCs,v2,v3,0.98,Minor GWP adjustments
+PFCs,v1,v3,0.92,Revised GWP values in AR5
+PFCs,v2,v3,0.96,Minor GWP adjustments
+SF6,v1,v3,1.0,No significant change
+SF6,v2,v3,1.0,No significant change

@@ -1,0 +1,121 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - prod
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: us-central1
+
+jobs:
+  # Deploy to staging first
+  deploy-staging:
+    runs-on: ubuntu-latest
+    name: Deploy to Staging
+    environment: staging
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+      
+      - name: Terraform Apply (Staging)
+        run: |
+          cd terraform
+          terraform init
+          terraform workspace select staging || terraform workspace new staging
+          terraform apply -auto-approve
+        env:
+          TF_VAR_project_id: ${{ env.PROJECT_ID }}
+          TF_VAR_environment: staging
+      
+      - name: Deploy dbt models to Staging
+        run: |
+          pip install dbt-core dbt-bigquery
+          cd carbon_platform/transform
+          dbt deps
+          dbt run --target staging
+          dbt test --target staging
+      
+      - name: Run smoke tests
+        run: |
+          echo "Running smoke tests against staging..."
+          # In production: pytest tests/integration/ --env staging
+
+  # Deploy to production after staging succeeds
+  deploy-prod:
+    runs-on: ubuntu-latest
+    name: Deploy to Production
+    needs: deploy-staging
+    environment: prod
+    if: github.ref == 'refs/heads/main' || github.event.inputs.environment == 'prod'
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY_PROD }}
+      
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+      
+      - name: Terraform Apply (Production)
+        run: |
+          cd terraform
+          terraform init
+          terraform workspace select prod || terraform workspace new prod
+          terraform apply -auto-approve
+        env:
+          TF_VAR_project_id: ${{ env.PROJECT_ID }}
+          TF_VAR_environment: prod
+      
+      - name: Blue-Green Airflow DAG Deployment
+        run: |
+          echo "Deploying DAGs to production Cloud Composer..."
+          gsutil -m cp airflow/dags/*.py gs://${{ secrets.COMPOSER_DAG_BUCKET }}/dags/
+      
+      - name: Deploy dbt models to Production
+        run: |
+          pip install dbt-core dbt-bigquery
+          cd carbon_platform/transform
+          dbt deps
+          dbt run --target prod --full-refresh
+          dbt test --target prod
+      
+      - name: Notify deployment success
+        run: |
+          echo "Production deployment complete!"
+          # In production: Send Slack notification

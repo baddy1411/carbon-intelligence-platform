@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_emission_factors
+    description: "Industry-specific emission factors combining reference data with actual EPA emissions"
+    columns:
+      - name: naics_code
+        description: "NAICS industry code"
+        tests:
+          - unique
+          - not_null
+      - name: emission_factor
+        description: "Reference emission factor"
+      - name: avg_facility_emissions_mt_co2e
+        description: "Average actual facility emissions"
+
+  - name: int_facility_air_quality
+    description: "Spatial join between EPA facilities and OpenAQ monitoring stations"
+    columns:
+      - name: join_key
+        description: "Unique record key"
+        tests:
+          - unique
+          - not_null
+      - name: facility_uuid
+        description: "Facility identifier"
+      - name: distance_km
+        description: "Distance between facility and monitoring station"
+        tests:
+          - not_null

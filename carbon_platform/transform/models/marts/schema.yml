@@ -1,0 +1,135 @@
+version: 2
+
+models:
+  - name: fct_facility_emissions_timeseries
+    description: "Analytics-ready facility emissions with year-over-year trends and benchmarks"
+    columns:
+      - name: emission_record_id
+        description: "Unique emission record identifier"
+        tests:
+          - unique
+          - not_null
+      - name: facility_uuid
+        description: "Persistent facility identifier"
+        tests:
+          - not_null
+      - name: total_emissions_mt_co2e
+        description: "Total annual emissions in metric tons CO2 equivalent"
+        tests:
+          - not_null
+      - name: yoy_change_percent
+        description: "Year-over-year percentage change in emissions"
+      - name: national_rank
+        description: "National ranking by emissions (1 = highest emitter)"
+        tests:
+          - not_null
+      - name: emitter_classification
+        description: "Classification as High/Average/Low emitter based on industry benchmarks"
+        tests:
+          - accepted_values:
+              values: ['High Emitter', 'Average Emitter', 'Low Emitter']
+
+  - name: fct_air_quality_correlation
+    description: "Emission-to-air-quality correlation analysis with spatial buffers"
+    columns:
+      - name: correlation_id
+        description: "Unique correlation record identifier"
+        tests:
+          - unique
+          - not_null
+      - name: facility_uuid
+        description: "Facility identifier"
+      - name: parameter
+        description: "Air quality parameter (pm25, pm10, no2, etc.)"
+        tests:
+          - accepted_values:
+              values: ['pm25', 'pm10', 'no2', 'co', 'o3', 'so2', 'co2']
+      - name: buffer_category
+        description: "Spatial buffer category"
+        tests:
+          - accepted_values:
+              values: ['within_10km', 'within_25km', 'within_50km']
+      - name: air_quality_category
+        description: "EPA AQI-based air quality category"
+
+  - name: fct_carbon_price_impact
+    description: "Carbon pricing financial exposure and regulatory impact analysis"
+    columns:
+      - name: impact_id
+        description: "Unique impact record identifier"
+        tests:
+          - unique
+          - not_null
+      - name: facility_uuid
+        description: "Facility identifier"
+      - name: is_carbon_priced
+        description: "Whether facility is subject to carbon pricing"
+        tests:
+          - not_null
+      - name: annual_carbon_cost_usd
+        description: "Estimated annual carbon cost in USD"
+        tests:
+          - not_null
+      - name: future_carbon_price_risk
+        description: "Risk assessment for future carbon pricing"
+        tests:
+          - accepted_values:
+              values: ['High Risk', 'Medium Risk', 'Low Risk', 'Already Regulated']
+
+
+  - name: dim_facilities
+    description: "Facility dimension with current attributes and emission history"
+    columns:
+      - name: facility_key
+        description: "Surrogate key"
+        tests:
+          - unique
+          - not_null
+      - name: facility_uuid
+        description: "Persistent UUID"
+      - name: facility_size_category
+        description: "Size based on average emissions"
+        tests:
+          - accepted_values:
+              values: ['Mega Emitter', 'Large', 'Medium', 'Small']
+
+  - name: dim_industries
+    description: "Industry dimension with NAICS classification"
+    columns:
+      - name: industry_key
+        description: "Surrogate key"
+        tests:
+          - unique
+          - not_null
+      - name: naics_code
+        description: "6-digit NAICS code"
+
+  - name: dim_regions
+    description: "Geographic region dimension with state-level data"
+    columns:
+      - name: region_key
+        description: "Surrogate key"
+        tests:
+          - unique
+          - not_null
+      - name: state_code
+        description: "US state code"
+        tests:
+          - unique
+
+metrics:
+  - name: total_emissions
+    label: "Total Emissions"
+    description: "Sum of all facility emissions in MT CO2e"
+    type: sum
+    type_params:
+      expr: total_emissions_mt_co2e
+    model: ref('fct_facility_emissions_timeseries')
+
+  - name: avg_yoy_change
+    label: "Average YoY Change"
+    description: "Average year-over-year emission change percentage"
+    type: average
+    type_params:
+      expr: yoy_change_percent
+    model: ref('fct_facility_emissions_timeseries')
