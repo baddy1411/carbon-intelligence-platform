@@ -1,8 +1,8 @@
 name: Deploy to Production
 
+# Manual deployment only - requires GCP credentials in secrets
+# To use: Settings > Secrets > Add GCP_PROJECT_ID, GCP_SA_KEY, GCP_SA_KEY_PROD
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       environment:
